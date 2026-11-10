@@ -1,21 +1,44 @@
-# cmedia
+# cmedia — differentiaalinen selainpiirto + käyttäjäasennus
 
-Päätteessä toimiva tiedostoselain kuville, videoille ja äänitiedostoille. Chafa piirtää kuvat; FFmpeg purkaa videon kuva- ja äänivirrat. `pygame.mixer` toistaa videon äänen ja `pygame.mixer.music` äänitiedostot.
+Tämä **ei ole koko cmedia-lähdekoodi**, vaan shS83/cmedia-projektin `root`-haaraan kohdistettu automaattinen korjaus- ja asennuspaketti. Asennin käyttää omaa Git-kloonia tai lataa alkuperäisen julkisen lähdekoodin. Git ja uv tarvitaan asennusvaiheessa.
 
-## Käyttö
+## Asenna
 
-Asenna `chafa`, `ffmpeg` ja `ffprobe` järjestelmään. Käynnistä lähdekoodihakemistossa:
+Pura ZIP ja suorita sen kansiossa:
 
-```sh
-uv run cmedia [hakemisto-tai-mediatiedosto]
+```bash
+chmod +x install.sh
+./install.sh ~/Code/cmedia
 ```
 
-Vaihtoehtoisesti: `python cmedia.py [polku]`.
+Jos projektisi on eri hakemistossa, korvaa polku oikealla. Halutessasi voit ajaa `./install.sh` ilman parametria; asennin hakee projektin GitHubista, jos paikallista projektia ei ole nykyhakemistossa.
 
-Selaimessa nuolinäppäimet tai `j`/`k` valitsevat, PageUp ja PageDown siirtyvät näkyvän sivun verran, ja Home sekä End vievät listan alkuun ja loppuun. Enter avaa ja vasen nuoli tai Backspace vie ylähakemistoon. `/` avaa hakemistopolun syöttökentän; suhteellinen polku tulkitaan nykyisestä hakemistosta. Oikealla näkyy valitun kuvan tai videon esikatselu ilman ääntä sekä tiedoston metatiedot (`ffprobe`). `q` lopettaa. Median katselusta tai kuuntelusta pääsee takaisin Escillä tai `q`:lla. Videon ja äänen saa tauolle välilyönnillä. Äänitiedoston loputtua palataan selaimeen.
+Asennuksen jälkeen **`~/.local/bin/cmedia`** toimii käynnistimenä kaikista hakemistoista, kun `~/.local/bin` on PATHissa.
 
-Tiedostolistassa videot ovat kirkkaanpunaisia, kuvat kirkkaanvihreitä ja äänitiedostot kirkkaankeltaisia.
+```bash
+cmedia ~/Pictures
+```
 
-`*` vaihtaa kuvien ja videoiden toistotilaa päätteen ja Pygamen erillisen ikkunan välillä. Selaimen oikeassa yläkulmassa näkyy `output: chafa` valkoisena tai `output: pygame` sinisenä. Ikkunatilassa kuva tai video avautuu lähteen natiiviresoluutiolla; `f` vaihtaa 33 %:n koon ja natiivikoon välillä. FFmpeg purkaa videoruudut ja Pygame piirtää ne ilman Chafan päätetulostetta. Ikkunan voi sulkea Escillä, `q`:lla tai sulkemispainikkeella; videon välilyönti pysäyttää ja jatkaa toistoa. Suoraan mediatiedostolla käynnistettäessä ikkunatilan saa päälle valinnalla `--media-window` (myös vanha `--video-window` toimii).
+## Muutokset
 
-`--format auto` käyttää Kittyä Kitty-päätteessä ja Sixel-grafiikkaa tunnetuissa Sixel-päätteissä. Muissa päätteissä käytetään merkkigrafiikkaa. Grafiikkamuodon voi valita myös suoraan: `--format kitty`, `--format sixels` tai `--format symbols`.
+- Nuolinäppäimet päivittävät vain muuttuvat tiedostolistan rivit: taustapalkkeja ei tyhjennetä koko terminaalin pyyhkimisellä.
+- Valitun rivin vanha ja uusi tyyli kirjoitetaan koko listaleveydelle, ettei vanhoja korostuksia jää näkyviin.
+- Esikatselu ja metatiedot päivittyvät valinnan vaihtuessa. Koko näytön uudelleenpiirto tehdään vain näkymän vaihtumisessa tai terminaalin koon muuttuessa.
+- Nykyiset kuvanäyttöön, Chafaan, Kittyyn, Sixeliin ja Pygameen liittyvät toiminnot säilyvät alkuperäisestä lähdekoodista.
+- Muuttuneesta `app.py`-tiedostosta tehdään `app.py.bak`-varmuuskopio, eikä korjausta yritetä asentaa kahdesti.
+
+Huom. Paketin sisältämää korjausta on tarkastettu syntaksin ja paikallisten testien avulla. Lopullista toimintaa Kitty/Sixel-päätteessä ei ole testattu tässä ympäristössä.
+
+## Git
+
+Kun käytät omaa projektikansiotasi, tarkista muutokset:
+
+```bash
+cd ~/Code/cmedia
+git diff
+git add src/cmedia/app.py
+git commit -m 'Render browser rows incrementally and add user installer'
+git push
+```
+
+Varmuuskopiotiedosto `app.py.bak` ei kuulu commitiin.
