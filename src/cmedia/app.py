@@ -376,14 +376,6 @@ def draw_browser(term: Terminal, directory: Path, paths: list[Path], index: int,
             emit(f'{ESC}[{y};{left}H│{ESC}[{y};{left + box_width - 1}H│')
         emit(f'{ESC}[{top + box_height - 1};{left}H└{"─" * (box_width - 2)}┘')
 
-    # Kitty images outlive text erasure. Remove the old placement at its old
-    # coordinates, including when a resize moves or hides the preview pane.
-    if previous and previous.get('thumb_picture') and (full or previous['selected'] != items[index]):
-        old_layout = previous['layout']
-        if old_layout[2] == 'kitty':
-            old_column = old_layout[-2] * 52 // 100 + 3
-            emit(f'{ESC}_Ga=d,d=P,x={old_column},y=3,q=2{ESC}\\')
-
     if full:
         emit(f'{ESC}[?25l{ESC}[2J{ESC}[H')
     # Never rewrite the title/guide line unless it changed.
@@ -463,10 +455,9 @@ def draw_browser(term: Terminal, directory: Path, paths: list[Path], index: int,
         changed_selection = full or previous['selected'] != selected
         if changed_selection:
             if picture or was_picture:
+                blank = ' ' * inside
                 for y in range(3, 2 + thumb_height - 1):
-                    # Explicitly erase cells (and Sixel pixels), rather than
-                    # relying on spaces to cover a larger previous thumbnail.
-                    emit(f'{ESC}[{y};{right + 1}H{ESC}[0m{ESC}[{inside}X')
+                    emit(f'{ESC}[{y};{right + 1}H{ESC}[0m{blank}')
             else:
                 for y in sorted(set(old_thumb) | set(thumb_text)):
                     old = old_thumb.get(y, ' ' * inside)
