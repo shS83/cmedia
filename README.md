@@ -1,44 +1,26 @@
-# cmedia — differentiaalinen selainpiirto + käyttäjäasennus
+# Cmedia
 
-Tämä **ei ole koko cmedia-lähdekoodi**, vaan shS83/cmedia-projektin `root`-haaraan kohdistettu automaattinen korjaus- ja asennuspaketti. Asennin käyttää omaa Git-kloonia tai lataa alkuperäisen julkisen lähdekoodin. Git ja uv tarvitaan asennusvaiheessa.
+Cmedia on päätteen mediaselain kuville, videoille ja äänelle. Asenna ensin
+Chafa, FFmpeg ja uv. Ohjelma tarvitsee Pythonin 3.13 tai uudemman.
 
-## Asenna
+## Asennus ja päivitys
 
-Pura ZIP ja suorita sen kansiossa:
-
-```bash
-chmod +x install.sh
-./install.sh ~/Code/cmedia
-```
-
-Jos projektisi on eri hakemistossa, korvaa polku oikealla. Halutessasi voit ajaa `./install.sh` ilman parametria; asennin hakee projektin GitHubista, jos paikallista projektia ei ole nykyhakemistossa.
-
-Asennuksen jälkeen **`~/.local/bin/cmedia`** toimii käynnistimenä kaikista hakemistoista, kun `~/.local/bin` on PATHissa.
+Aja projektin juurihakemistossa
 
 ```bash
-cmedia ~/Pictures
+./install.sh
+~/.local/bin/cmedia --version
+~/.local/bin/cmedia ~/Pictures
 ```
 
-## Muutokset
+Asennin käyttää oman hakemistonsa lähdekoodia. Voit myös valita toisen
+lähdehakemiston komennolla `./install.sh ~/Code/cmedia`. Asennin asentaa
+Cmedian uudelleen uv:n eristettyyn ympäristöön ja tarkistaa käynnistimen.
 
-- Nuolinäppäimet päivittävät vain muuttuvat tiedostolistan rivit: taustapalkkeja ei tyhjennetä koko terminaalin pyyhkimisellä.
-- Valitun rivin vanha ja uusi tyyli kirjoitetaan koko listaleveydelle, ettei vanhoja korostuksia jää näkyviin.
-- Esikatselu ja metatiedot päivittyvät valinnan vaihtuessa. Koko näytön uudelleenpiirto tehdään vain näkymän vaihtumisessa tai terminaalin koon muuttuessa.
-- Nykyiset kuvanäyttöön, Chafaan, Kittyyn, Sixeliin ja Pygameen liittyvät toiminnot säilyvät alkuperäisestä lähdekoodista.
-- Muuttuneesta `app.py`-tiedostosta tehdään `app.py.bak`-varmuuskopio, eikä korjausta yritetä asentaa kahdesti.
+Versiossa 0.1.1 V2-piirto on valmiina. Vanhaa `patch_cmedia.py`-skriptiä
+ei tarvitse ajaa. Esikatselu ja katselin tarkistavat Chafan tuen
+`--probe=off`- ja `--scale=max`-valinnoille.
 
-Huom. Paketin sisältämää korjausta on tarkastettu syntaksin ja paikallisten testien avulla. Lopullista toimintaa Kitty/Sixel-päätteessä ei ole testattu tässä ympäristössä.
-
-## Git
-
-Kun käytät omaa projektikansiotasi, tarkista muutokset:
-
-```bash
-cd ~/Code/cmedia
-git diff
-git add src/cmedia/app.py
-git commit -m 'Render browser rows incrementally and add user installer'
-git push
-```
-
-Varmuuskopiotiedosto `app.py.bak` ei kuulu commitiin.
+Linux Essentialsissa käytä `--reinstall` jo asennetun työkalun päivittämiseen.
+Valitse paikallinen klooni parametrilla `--source cmedia="$HOME/Code/cmedia"`
+tai hae GitHubin root-haara parametrilla `--latest`.

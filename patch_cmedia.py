@@ -113,6 +113,9 @@ def patch(source: Path) -> bool:
     if not target.is_file():
         raise RuntimeError(f'cmedian lähdekoodi ei löydy: {target}')
     original = target.read_text(encoding='utf-8')
+    if 'CMEDIA_DIFF_RENDER_V2' in original:
+        print('Cmedian V2-piirto on jo käytössä.')
+        return False
     if MARKER in original:
         print('Differentiaalinen piirtäminen on jo asennettu.')
         return False

@@ -1150,6 +1150,12 @@ def browse(term: Terminal, start: Path, format_: str, video_window: bool = False
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Päätteen tiedostoselain kuville, videoille ja äänitiedostoille')
+    from importlib.metadata import PackageNotFoundError, version
+    try:
+        release = version('cmedia')
+    except PackageNotFoundError:
+        release = 'source'
+    parser.add_argument('--version', action='version', version=f'cmedia {release}')
     parser.add_argument('path', nargs='?', type=Path, default=Path.cwd(), help='aloitushakemisto tai mediatiedosto')
     parser.add_argument('--format', choices=('auto', 'kitty', 'sixels', 'symbols'), default='auto', help='Chafan grafiikkamuoto')
     parser.add_argument('--media-window', '--video-window', dest='video_window', action='store_true',
