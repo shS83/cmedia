@@ -5,6 +5,7 @@ import argparse
 import base64
 import binascii
 from datetime import datetime
+from functools import cache
 import io
 import json
 import os
@@ -253,6 +254,29 @@ def metadata(path: Path) -> list[str]:
     return lines
 
 
+@cache
+def _chafa_supports(option: str) -> bool:
+    """Parse optional flags once, without touching media or the controlling TTY."""
+    try:
+        result = subprocess.run(
+            ['chafa', option, '--version'], stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
+def _chafa_args(format_: str, width: int, height: int, *, preview: bool = False) -> list[str]:
+    args = ['chafa', f'--format={format_}', '--animate=off']
+    if _chafa_supports('--probe=off'):
+        args.append('--probe=off')
+    if preview and _chafa_supports('--scale=max'):
+        args.append('--scale=max')
+    args.append(f'--size={max(1, width)}x{max(1, height)}')
+    return args
+
+
 class PreviewCache:
     def __init__(self) -> None:
         self.items: dict[tuple[object, ...], tuple[list[str], bytes | None]] = {}
@@ -278,9 +302,9 @@ class PreviewCache:
                     source = still.stdout if still.returncode == 0 else None
                 except (OSError, subprocess.TimeoutExpired):
                     pass
-            args = ['chafa', f'--format={format_}', '--animate=off', '--probe=off', '--scale=max',
-                    f'--size={width}x{height}', '-' if source is not None else str(path)]
             if kind == 'image' or source is not None:
+                args = _chafa_args(format_, width, height, preview=True)
+                args.append('-' if source is not None else str(path))
                 try:
                     result = subprocess.run(args, input=source, capture_output=True, check=False, timeout=5)
                     if result.returncode == 0:
@@ -521,7 +545,8 @@ def compress_kitty_frame(frame: bytes) -> bytes:
 
 
 def chafa_frame(path: Path, data: bytes | None, format_: str, width: int, height: int) -> bytes:
-    args = ['chafa', f'--format={format_}', '--animate=off', '--probe=off', f'--size={max(1, width)}x{max(1, height - 3)}', '-' if data is not None else str(path)]
+    args = _chafa_args(format_, width, height - 3)
+    args.append('-' if data is not None else str(path))
     try:
         result = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     except OSError as exc:
